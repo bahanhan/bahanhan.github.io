@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#efe3cb">
+<title>青果巷摆摊 · 在线试玩</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: #efe3cb;
+    color: #33291b;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 18px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap { width: 100%; max-width: 380px; }
+  .card {
+    background: #f8efdc;
+    border: 1px solid #d9c6a3;
+    border-radius: 18px;
+    box-shadow: 0 14px 34px rgba(87, 62, 29, 0.12);
+    padding: 28px 22px 24px;
+    text-align: center;
+  }
+  .seal {
+    width: 52px;
+    height: 52px;
+    line-height: 52px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    background: #9d3b2b;
+    color: #f8efdc;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    box-shadow: inset 0 0 0 2px rgba(248, 239, 220, 0.35);
+  }
+  h1 {
+    margin: 0;
+    font-size: 25px;
+    letter-spacing: 3px;
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    font-weight: 700;
+  }
+  .tag { margin: 7px 0 22px; font-size: 13px; color: #7e6b51; letter-spacing: 1px; }
+  .bar { height: 8px; border-radius: 99px; background: #e3d3b7; overflow: hidden; }
+  .fill {
+    width: 0%;
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #b45a3c, #9d3b2b);
+    transition: width 0.18s ease;
+  }
+  .status { min-height: 22px; margin: 12px 0 0; font-size: 14px; font-weight: 600; color: #4a3a26; }
+  .hint { margin: 10px 0 0; font-size: 12px; line-height: 1.65; color: #8b7a60; }
+  .btn {
+    display: none;
+    margin: 18px auto 0;
+    padding: 10px 26px;
+    border: 0;
+    border-radius: 99px;
+    background: #9d3b2b;
+    color: #fff8ea;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .btn.show { display: inline-block; }
+  .foot { margin: 14px 0 0; text-align: center; font-size: 11px; color: #9a8b72; letter-spacing: 0.5px; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="card">
+    <div class="seal">青果</div>
+    <h1>青果巷摆摊</h1>
+    <p class="tag">B6 金币制 · 在线试玩</p>
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <p class="status" id="status">正在准备首次加载…</p>
+    <p class="hint" id="hint">首次打开需下载约 33 MB，请保持网络畅通；加载完成后再次进入无需重新下载。</p>
+    <button class="btn" id="retry" type="button">重新加载</button>
+  </section>
+  <p class="foot">《青果巷摆摊》 · 手机 / 电脑浏览器均可游玩</p>
+</main>
+<script>
+(function () {
+  'use strict';
+
+  var ZIP_URL = 'https://aka.doubaocdn.com/s/QPgDM45qlS';
+  var VERSION = 'b6-20261229-2133';
+  var CACHE_NAME = 'qingguo-web-' + VERSION;
+  var FILES = [
+    'index.html',
+    'index.js',
+    'index.wasm',
+    'index.pck',
+    'index.png',
+    'index.icon.png',
+    'index.apple-touch-icon.png',
+    'index.audio.worklet.js',
+    'index.audio.position.worklet.js'
+  ];
+  var CORE = ['index.html', 'index.js', 'index.wasm', 'index.pck'];
+  var MIME = {
+    'index.html': 'text/html; charset=utf-8',
+    'index.js': 'application/javascript; charset=utf-8',
+    'index.audio.worklet.js': 'application/javascript; charset=utf-8',
+    'index.audio.position.worklet.js': 'application/javascript; charset=utf-8',
+    'index.wasm': 'application/wasm',
+    'index.pck': 'application/octet-stream',
+    'index.png': 'image/png',
+    'index.icon.png': 'image/png',
+    'index.apple-touch-icon.png': 'image/png'
+  };
+
+  var fill = document.getElementById('fill');
+  var statusEl = document.getElementById('status');
+  var hintEl = document.getElementById('hint');
+  var retryEl = document.getElementById('retry');
+
+  function setProgress(pct, text) {
+    fill.style.width = Math.max(0, Math.min(100, pct)) + '%';
+    statusEl.textContent = text;
+  }
+
+  function fail(message) {
+    setProgress(0, message);
+    hintEl.textContent = '可以检查网络后点“重新加载”；若仍失败，请换用最新版 Safari / Chrome / Edge 打开。';
+    retryEl.classList.add('show');
+  }
+
+  retryEl.addEventListener('click', function () {
+    window.location.reload();
+  });
+
+  function cacheKey(name) {
+    return new URL('/__game/' + name, window.location.origin).href;
+  }
+
+  async function ensureServiceWorker() {
+    if (!('serviceWorker' in navigator) || !('caches' in window)) {
+      throw new Error('当前浏览器不支持在线试玩，请使用最新版 Safari / Chrome / Edge 打开。');
+    }
+    if (!('DecompressionStream' in window)) {
+      throw new Error('当前浏览器版本较旧，请升级系统浏览器（iOS 16.4+ 或新版 Chrome / Edge）后重试。');
+    }
+
+    var reg;
+    try {
+      reg = await navigator.serviceWorker.register('sw.js', { scope: '/', updateViaCache: 'none' });
+      if (reg.update) {
+        try { await reg.update(); } catch (e) { /* 离线或更新检查失败不阻断首次加载 */ }
+      }
+    } catch (e) {
+      throw new Error('无法启用本机缓存，请确认使用 https 地址并允许浏览器保存数据。');
+    }
+
+    var pending = reg.installing || reg.waiting;
+    if (pending && pending.state !== 'activated') {
+      await new Promise(function (resolve) {
+        function check() {
+          if (pending.state === 'activated' || pending.state === 'redundant') resolve();
+        }
+        pending.addEventListener('statechange', check);
+        check();
+      });
+      if (pending.state === 'redundant') {
+        throw new Error('启用本机缓存失败，请刷新页面重试。');
+      }
+    }
+    await navigator.serviceWorker.ready;
+    return reg;
+  }
+
+  async function hasCompleteCache(cache) {
+    for (var i = 0; i < CORE.length; i++) {
+      var hit = await cache.match(cacheKey(CORE[i]));
+      if (!hit) return false;
+    }
+    return true;
+  }
+
+  async function fetchZip() {
+    var resp;
+    try {
+      resp = await fetch(ZIP_URL, { cache: 'no-store' });
+    } catch (e) {
+      throw new Error('下载游戏包失败，请检查网络后重试。');
+    }
+    if (!resp.ok) {
+      throw new Error('下载游戏包失败（HTTP ' + resp.status + '），请稍后重试。');
+    }
+    if (!resp.body) {
+      var whole = await resp.arrayBuffer();
+      setProgress(70, '下载完成，正在解压…');
+      return whole;
+    }
+    var total = parseInt(resp.headers.get('content-length') || '0', 10);
+    var reader = resp.body.getReader();
+    var chunks = [];
+    var received = 0;
+    while (true) {
+      var step = await reader.read();
+      if (step.done) break;
+      chunks.push(step.value);
+      received += step.value.length;
+      var mb = (received / 1048576).toFixed(1);
+      if (total > 0) {
+        var totalMb = (total / 1048576).toFixed(1);
+        setProgress(Math.min(70, received / total * 70), '正在下载游戏包… ' + mb + ' / ' + totalMb + ' MB');
+      } else {
+        setProgress(35, '正在下载游戏包… ' + mb + ' MB');
+      }
+    }
+    setProgress(70, '下载完成，正在解压…');
+    return new Blob(chunks).arrayBuffer();
+  }
+
+  function readCentralDirectory(buf) {
+    var dv = new DataView(buf);
+    var eocd = -1;
+    var minPos = Math.max(0, buf.byteLength - 65557);
+    for (var i = buf.byteLength - 22; i >= minPos; i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error('游戏包格式异常（找不到 ZIP 目录）。');
+
+    var count = dv.getUint16(eocd + 10, true);
+    var p = dv.getUint32(eocd + 16, true);
+    var decoder = new TextDecoder('utf-8');
+    var entries = [];
+    for (var n = 0; n < count; n++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('游戏包格式异常（目录损坏）。');
+      var method = dv.getUint16(p + 10, true);
+      var compSize = dv.getUint32(p + 20, true);
+      var uncompSize = dv.getUint32(p + 24, true);
+      var nameLen = dv.getUint16(p + 28, true);
+      var extraLen = dv.getUint16(p + 30, true);
+      var commentLen = dv.getUint16(p + 32, true);
+      var localOff = dv.getUint32(p + 42, true);
+      var name = decoder.decode(new Uint8Array(buf, p + 46, nameLen));
+      p += 46 + nameLen + extraLen + commentLen;
+      if (FILES.indexOf(name) === -1) continue;
+      entries.push({ name: name, method: method, compSize: compSize, uncompSize: uncompSize, localOff: localOff });
+    }
+    return entries;
+  }
+
+  async function unzipIntoCache(buf, cache, entries) {
+    var dv = new DataView(buf);
+    for (var i = 0; i < entries.length; i++) {
+      var item = entries[i];
+      if (dv.getUint32(item.localOff, true) !== 0x04034b50) {
+        throw new Error('游戏包格式异常（文件头损坏）。');
+      }
+      var nameLen = dv.getUint16(item.localOff + 26, true);
+      var extraLen = dv.getUint16(item.localOff + 28, true);
+      var start = item.localOff + 30 + nameLen + extraLen;
+      var comp = new Uint8Array(buf, start, item.compSize);
+      var blob;
+      if (item.method === 0) {
+        blob = new Blob([comp]);
+      } else if (item.method === 8) {
+        var stream = new Blob([comp]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        blob = await new Response(stream).blob();
+      } else {
+        throw new Error('游戏包使用了不支持的压缩方式。');
+      }
+      if (blob.size !== item.uncompSize) {
+        throw new Error('游戏文件解压不完整，请重试。');
+      }
+      var headers = { 'Content-Type': MIME[item.name] || 'application/octet-stream' };
+      await cache.put(cacheKey(item.name), new Response(blob, { headers: headers }));
+      setProgress(72 + (i + 1) / entries.length * 24, '正在解压游戏文件… ' + (i + 1) + ' / ' + entries.length);
+    }
+  }
+
+  async function boot() {
+    try {
+      await ensureServiceWorker();
+
+      var cache = await caches.open(CACHE_NAME);
+      if (await hasCompleteCache(cache)) {
+        setProgress(100, '正在进入游戏…');
+        window.location.replace('/play/');
+        return;
+      }
+
+      await caches.delete(CACHE_NAME);
+      cache = await caches.open(CACHE_NAME);
+
+      var zipBuf = await fetchZip();
+      var entries = readCentralDirectory(zipBuf);
+
+      for (var i = 0; i < FILES.length; i++) {
+        var found = entries.some(function (e) { return e.name === FILES[i]; });
+        if (!found) throw new Error('游戏包缺少文件：' + FILES[i]);
+      }
+
+      try {
+        await unzipIntoCache(zipBuf, cache, entries);
+      } catch (err) {
+        await caches.delete(CACHE_NAME);
+        if (err && err.name === 'QuotaExceededError') {
+          throw new Error('浏览器存储空间不足，请清理空间或退出无痕模式后重试。');
+        }
+        throw err;
+      }
+
+      if (!(await hasCompleteCache(cache))) {
+        throw new Error('游戏文件缓存不完整，请重试。');
+      }
+
+      setProgress(100, '正在进入游戏…');
+      window.location.replace('/play/');
+    } catch (err) {
+      console.error('[青果巷摆摊] 加载失败：', err);
+      fail((err && err.message) ? err.message : '加载失败，请重试。');
+    }
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
