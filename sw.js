@@ -1,5 +1,5 @@
-/* 青果巷摆摊 B14 在线试玩：把豆包 CDN 上的 Web zip 缓存在本机浏览器，再以同源静态文件方式提供给 Godot。 */
-const VERSION = 'b14-20261230-2230';
+/* 青果巷摆摊 B15 在线试玩：把豆包 CDN 上的 Web zip 缓存在本机浏览器，再以同源静态文件方式提供给 Godot。 */
+const VERSION = 'b15-20261231-0745';
 const CACHE = 'qingguo-web-' + VERSION;
 const BASE = '/play/';
 const FILES = [
