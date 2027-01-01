@@ -1,5 +1,5 @@
 /* 青果巷摆摊 v1.0.1 在线试玩：把豆包 CDN 上的 Web zip 缓存在本机浏览器，再以同源静态文件方式提供给 Godot。 */
-const VERSION = 'v1.0.1-20270101-2157';
+const VERSION = 'v1.0.1-20270101-2255';
 const CACHE = 'qingguo-web-' + VERSION;
 const BASE = '/play/';
 const FILES = [
